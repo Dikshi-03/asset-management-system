@@ -1,0 +1,236 @@
+<div class="page">
+
+    <div class="page-title">
+
+        <div>
+
+            <h1>Users</h1>
+
+            <p>Manage employees in the organization.</p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    placeholder="Search users..."
+                    [(ngModel)]="searchText"
+                    (input)="searchUsers()">
+
+            </div>
+
+            <button
+                class="primary-btn"
+                (click)="showForm=!showForm">
+
+                {{showForm ? 'Close' : '+ Add User'}}
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div
+        class="form-card"
+        *ngIf="showForm">
+
+        <div class="section-header">
+
+            <h2>
+
+                {{isEdit ? 'Edit User' : 'Add User'}}
+
+            </h2>
+
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>First Name</label>
+
+                <input
+                    [(ngModel)]="user.firstName">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Last Name</label>
+
+                <input
+                    [(ngModel)]="user.lastName">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Email</label>
+
+                <input
+                    [(ngModel)]="user.email">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Mobile</label>
+
+                <input
+                    [(ngModel)]="user.mobile">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Department</label>
+
+                <input
+                    [(ngModel)]="user.department">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Designation</label>
+
+                <input
+                    [(ngModel)]="user.designation">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Status</label>
+
+                <select
+                    [(ngModel)]="user.status">
+
+                    <option value="ACTIVE">ACTIVE</option>
+
+                    <option value="INACTIVE">INACTIVE</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button
+                class="cancel-button"
+                (click)="cancel()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="save-button"
+                (click)="saveUser()">
+
+                {{isEdit ? 'Update User' : 'Save User'}}
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="table-card">
+
+        <div
+            class="empty-state"
+            *ngIf="users.length==0">
+
+            No users found.
+
+        </div>
+
+        <table *ngIf="users.length>0">
+
+            <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Status</th>
+                <th>Actions</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr *ngFor="let u of users">
+
+                <td>{{u.userId}}</td>
+
+                <td>{{u.firstName}} {{u.lastName}}</td>
+
+                <td>{{u.email}}</td>
+
+                <td>{{u.department}}</td>
+
+                <td>{{u.designation}}</td>
+
+                <td>
+
+                    <span
+                        class="status active"
+                        *ngIf="u.status=='ACTIVE'">
+
+                        ACTIVE
+
+                    </span>
+
+                    <span
+                        class="status inactive"
+                        *ngIf="u.status!='ACTIVE'">
+
+                        INACTIVE
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="edit-btn"
+                        (click)="edit(u)">
+
+                        Edit
+
+                    </button>
+
+                    <button
+                        class="delete-btn"
+                        (click)="delete(u.userId)">
+
+                        Delete
+
+                    </button>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

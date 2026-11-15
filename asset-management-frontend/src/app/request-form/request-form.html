@@ -1,0 +1,928 @@
+<div class="page">
+
+    <!-- ===================================================== -->
+    <!-- PAGE TITLE -->
+    <!-- ===================================================== -->
+
+    <div class="page-title">
+
+        <div>
+
+            <h1>Asset Request Form</h1>
+
+            <p>
+                Create and submit hardware asset requests.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- FORM CARD -->
+    <!-- ===================================================== -->
+
+    <div class="form-card">
+
+
+        <!-- ================================================= -->
+        <!-- SECTION HEADER -->
+        <!-- ================================================= -->
+
+        <div class="section-header">
+
+            <h2>Request Details</h2>
+
+
+            <!-- BULK UPLOAD BUTTON -->
+
+            <div class="section-header-actions">
+
+                <button
+                    type="button"
+                    class="bulk-upload-button"
+                    (click)="openBulkUpload()">
+
+                    Bulk Upload
+
+                </button>
+
+
+                <span class="required-text">
+
+                    * Required Fields
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- BULK REQUEST UPLOAD -->
+        <!-- ================================================= -->
+
+        <div
+            class="bulk-card"
+            *ngIf="showBulkUpload"
+        >
+
+
+            <!-- ============================================= -->
+            <!-- BULK HEADER -->
+            <!-- ============================================= -->
+
+            <div class="bulk-header">
+
+                <div>
+
+                    <h2>
+                        Bulk Hardware Request Upload
+                    </h2>
+
+                    <p>
+
+                        Upload multiple hardware requests using
+                        CSV, XLS, or XLSX format.
+
+                    </p>
+
+                    <small>
+
+                        Required columns:
+
+                        Request No,
+                        Request Type,
+                        Asset Name,
+                        Asset Code,
+                        Brand,
+                        Model,
+                        Version,
+                        Category,
+                        Serial Number,
+                        Location,
+                        Submitted By,
+                        Assigned To.
+
+                    </small>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="bulk-close-btn"
+                    (click)="closeBulkUpload()"
+                    [disabled]="bulkLoading">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- TEMPLATE DOWNLOAD -->
+            <!-- ============================================= -->
+
+            <div class="template-section">
+
+                <div>
+
+                    <strong>
+                        Need the correct format?
+                    </strong>
+
+                    <p>
+                        Download the official hardware request
+                        template.
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="template-btn"
+                    (click)="downloadBulkTemplate()"
+                    [disabled]="bulkLoading">
+
+                    Download Template
+
+                </button>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- FILE AREA -->
+            <!-- ============================================= -->
+
+            <div class="bulk-file-area">
+
+                <label class="file-label">
+
+                    Select CSV / Excel File
+
+                </label>
+
+
+                <!-- IMPORTANT:
+                     #bulkFileInput is used by TypeScript to
+                     clear the real browser file input. -->
+
+                <input
+                    #bulkFileInput
+                    class="file-input"
+                    type="file"
+                    accept=".csv,.xls,.xlsx"
+                    (change)="onFileSelected($event)"
+                    [disabled]="bulkLoading"
+                />
+
+
+                <!-- SELECTED FILE -->
+
+                <div
+                    class="selected-file"
+                    *ngIf="selectedFile"
+                >
+
+                    Selected file:
+
+                    <strong>
+
+                        {{ selectedFile.name }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- BULK ACTIONS -->
+            <!-- ============================================= -->
+
+            <div class="bulk-actions">
+
+
+                <!-- UPLOAD BUTTON -->
+
+                <button
+                    type="button"
+                    class="validate-btn"
+                    (click)="uploadBulkRequests()"
+                    [disabled]="
+                        !selectedFile ||
+                        bulkLoading
+                    "
+                >
+
+                    {{
+                        bulkLoading
+                            ? 'Uploading...'
+                            : 'Upload Requests'
+                    }}
+
+                </button>
+
+
+                <!-- RESET BUTTON -->
+
+                <button
+                    type="button"
+                    class="reset-btn"
+                    (click)="resetBulkUpload()"
+                    [disabled]="bulkLoading"
+                >
+
+                    Reset
+
+                </button>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- BULK RESULT -->
+            <!-- ============================================= -->
+
+            <div
+                class="bulk-result"
+                *ngIf="bulkResult"
+            >
+
+
+                <!-- ========================================= -->
+                <!-- SUMMARY -->
+                <!-- ========================================= -->
+
+                <div class="result-summary">
+
+
+                    <!-- TOTAL -->
+
+                    <div class="result-box">
+
+                        <span>
+                            Total Rows
+                        </span>
+
+                        <strong>
+                            {{ bulkResult.totalRows }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- VALID -->
+
+                    <div class="result-box valid">
+
+                        <span>
+                            Valid Rows
+                        </span>
+
+                        <strong>
+                            {{ bulkResult.validRows }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- INVALID -->
+
+                    <div
+                        class="result-box invalid"
+                        *ngIf="
+                            bulkResult.invalidRows > 0
+                        "
+                    >
+
+                        <span>
+                            Invalid Rows
+                        </span>
+
+                        <strong>
+                            {{ bulkResult.invalidRows }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- SUCCESS STATUS -->
+
+                    <div
+                        class="result-box success"
+                        *ngIf="
+                            bulkResult.invalidRows === 0 &&
+                            bulkResult.totalRows > 0
+                        "
+                    >
+
+                        <span>
+                            Status
+                        </span>
+
+                        <strong>
+                            UPLOADED
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ========================================= -->
+                <!-- SUCCESS MESSAGE -->
+                <!-- ========================================= -->
+
+                <div
+                    class="validation-success"
+                    *ngIf="
+                        bulkResult.errors?.length === 0 &&
+                        bulkResult.invalidRows === 0 &&
+                        bulkResult.validRows === bulkResult.totalRows &&
+                        bulkResult.totalRows > 0
+                    "
+                >
+
+                    <div class="success-icon">
+
+                        ✓
+
+                    </div>
+
+
+                    <div>
+
+                        <strong>
+                            Bulk upload successful
+                        </strong>
+
+                        <p>
+
+                            All
+
+                            {{ bulkResult.totalRows }}
+
+                            requests were successfully submitted.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ========================================= -->
+                <!-- VALIDATION ERRORS -->
+                <!-- ========================================= -->
+
+                <div
+                    class="error-section"
+                    *ngIf="
+                        bulkResult.errors?.length
+                    "
+                >
+
+                    <div class="error-title">
+
+                        Validation Errors
+
+                    </div>
+
+
+                    <div class="error-summary">
+
+                        {{ bulkResult.invalidRows }}
+
+                        of
+
+                        {{ bulkResult.totalRows }}
+
+                        rows contain errors.
+
+                        <strong>
+
+                            No requests were saved.
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="error-table-wrapper">
+
+                        <table class="error-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Row
+                                    </th>
+
+                                    <th>
+                                        Field
+                                    </th>
+
+                                    <th>
+                                        Error
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                <tr
+                                    *ngFor="
+                                        let error
+                                        of bulkResult.errors
+                                    "
+                                >
+
+                                    <td>
+
+                                        {{ error.rowNumber }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ error.field }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ error.message }}
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- ORIGINAL INDIVIDUAL REQUEST FORM -->
+        <!-- ================================================= -->
+
+        <form
+            #requestForm="ngForm"
+            (ngSubmit)="saveRequest(requestForm)"
+            novalidate
+        >
+
+
+            <!-- ============================================= -->
+            <!-- REQUEST INFORMATION -->
+            <!-- ============================================= -->
+
+            <div class="form-section">
+
+                <h3>
+                    Request Information
+                </h3>
+
+
+                <div class="form-grid">
+
+
+                    <!-- REQUEST NUMBER -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Request Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="requestNo"
+                            [(ngModel)]="request.requestNo"
+                        />
+
+                    </div>
+
+
+                    <!-- REQUEST TYPE -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            Request Type
+
+                            <span class="required">
+                                *
+                            </span>
+
+                        </label>
+
+
+                        <select
+                            name="requestType"
+                            [(ngModel)]="request.requestType"
+                            required
+                            #requestType="ngModel"
+                        >
+
+                            <option value="">
+                                Select Request Type
+                            </option>
+
+                            <option value="New Request">
+                                New Request
+                            </option>
+
+                            <option value="Replacement">
+                                Replacement
+                            </option>
+
+                            <option value="Repair">
+                                Repair
+                            </option>
+
+                        </select>
+
+
+                        <small
+                            class="error-message"
+                            *ngIf="
+                                requestType.invalid &&
+                                requestType.touched
+                            "
+                        >
+
+                            Request Type is required.
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- ASSET INFORMATION -->
+            <!-- ============================================= -->
+
+            <div class="form-section">
+
+                <h3>
+                    Asset Information
+                </h3>
+
+
+                <div class="form-grid">
+
+
+                    <!-- SELECT ASSET -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            Select Asset
+
+                            <span class="required">
+                                *
+                            </span>
+
+                        </label>
+
+
+                        <select
+                            name="assetDropdown"
+                            [(ngModel)]="selectedAssetCode"
+                            (change)="onAssetSelect()"
+                            required
+                            #assetDropdown="ngModel"
+                        >
+
+                            <option value="">
+                                Select Asset
+                            </option>
+
+
+                            <option
+                                *ngFor="let asset of assets"
+                                [value]="asset.assetId"
+                            >
+
+                                {{ asset.assetName }}
+
+                            </option>
+
+                        </select>
+
+
+                        <small
+                            class="error-message"
+                            *ngIf="
+                                assetDropdown.invalid &&
+                                assetDropdown.touched
+                            "
+                        >
+
+                            Please select an asset.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- ASSET NAME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Asset Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="assetName"
+                            [(ngModel)]="request.assetName"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- ASSET TYPE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Asset Type
+                        </label>
+
+                        <input
+                            type="text"
+                            name="assetType"
+                            [(ngModel)]="request.assetType"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <input
+                            type="text"
+                            name="category"
+                            [(ngModel)]="request.category"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- BRAND -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Brand
+                        </label>
+
+                        <input
+                            type="text"
+                            name="brand"
+                            [(ngModel)]="request.brand"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- MODEL -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Model
+                        </label>
+
+                        <input
+                            type="text"
+                            name="model"
+                            [(ngModel)]="request.model"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- SERIAL NUMBER -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Serial Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="serialNumber"
+                            [(ngModel)]="request.serialNumber"
+                            readonly
+                        />
+
+                    </div>
+
+
+                    <!-- LOCATION -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Location
+                        </label>
+
+                        <input
+                            type="text"
+                            name="location"
+                            [(ngModel)]="request.location"
+                            readonly
+                        />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- ASSIGNMENT -->
+            <!-- ============================================= -->
+
+            <div class="form-section">
+
+                <h3>
+                    Assignment Information
+                </h3>
+
+
+                <div class="form-grid">
+
+
+                    <!-- SUBMITTED BY -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            Submitted By
+
+                            <span class="required">
+                                *
+                            </span>
+
+                        </label>
+
+
+                        <input
+                            type="text"
+                            name="submittedBy"
+                            [(ngModel)]="request.submittedBy"
+                            required
+                            #submittedBy="ngModel"
+                        />
+
+
+                        <small
+                            class="error-message"
+                            *ngIf="
+                                submittedBy.invalid &&
+                                submittedBy.touched
+                            "
+                        >
+
+                            Submitted By is required.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- ASSIGNED TO -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Assigned To
+                        </label>
+
+                        <input
+                            type="text"
+                            name="assignedTo"
+                            [(ngModel)]="request.assignedTo"
+                        />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- COMMENTS -->
+            <!-- ============================================= -->
+
+            <div class="form-section">
+
+                <h3>
+                    Additional Information
+                </h3>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Comments
+                    </label>
+
+
+                    <textarea
+                        rows="5"
+                        name="comments"
+                        [(ngModel)]="request.comments"
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================================= -->
+            <!-- FORM ACTIONS -->
+            <!-- ============================================= -->
+
+            <div class="form-actions">
+
+
+                <!-- CANCEL -->
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancel()"
+                >
+
+                    Cancel
+
+                </button>
+
+
+                <!-- SUBMIT -->
+
+                <button
+                    class="save-button"
+                    type="submit"
+                >
+
+                    Submit Request
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

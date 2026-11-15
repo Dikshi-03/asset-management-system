@@ -1,0 +1,151 @@
+<!-- Loading state -->
+<div class="loading" *ngIf="loading()">
+    Loading request...
+</div>
+
+<!-- Not found / error state -->
+<div class="not-found" *ngIf="!loading() && notFound()">
+    <h2>Request not found</h2>
+    <p>We couldn't find this request. It may have been removed.</p>
+    <button class="back-btn" (click)="back()">← Back</button>
+</div>
+
+<!-- Loaded state -->
+<div class="page" *ngIf="!loading() && !notFound() && request() as request">
+
+    <!-- Header -->
+
+    <div class="page-title">
+
+        <div>
+            <h1>Request Details</h1>
+            <p>Review the hardware request.</p>
+        </div>
+
+        <span
+            class="status"
+            [ngClass]="{
+                'pending': request.requestStatus==='PENDING',
+                'approved': request.requestStatus==='APPROVED',
+                'cancelled': request.requestStatus==='CANCELLED'
+            }">
+
+            {{request.requestStatus}}
+
+        </span>
+
+    </div>
+
+    <!-- Details -->
+
+    <div class="details-grid">
+
+        <div class="card">
+
+            <h2>Request Information</h2>
+
+            <div class="info-row">
+                <label>Request No</label>
+                <span>{{request.requestNo}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Request Type</label>
+                <span>{{request.requestType}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Submitted By</label>
+                <span>{{request.submittedBy}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Assigned To</label>
+                <span>{{request.assignedTo || '-'}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Created</label>
+                <span>{{request.createdAt | date:'dd MMM yyyy hh:mm a'}}</span>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Asset Information</h2>
+
+            <div class="info-row">
+                <label>Asset</label>
+                <span>{{request.assetName}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Asset Code</label>
+                <span>{{request.assetCode}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Brand</label>
+                <span>{{request.brand}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Model</label>
+                <span>{{request.model}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Category</label>
+                <span>{{request.category}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Serial Number</label>
+                <span>{{request.serialNumber}}</span>
+            </div>
+
+            <div class="info-row">
+                <label>Location</label>
+                <span>{{request.location}}</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Buttons -->
+
+    <div class="action-buttons">
+
+        <button
+            class="back-btn"
+            (click)="back()">
+
+            ← Back
+
+        </button>
+
+        <button
+            class="cancel-btn"
+            *ngIf="request.requestStatus==='PENDING'"
+            [disabled]="actionInProgress()"
+            (click)="cancelRequest()">
+
+            Cancel Request
+
+        </button>
+
+        <button
+            class="approve-btn"
+            *ngIf="request.requestStatus==='PENDING'"
+            [disabled]="actionInProgress()"
+            (click)="approveRequest()">
+
+            Approve Request
+
+        </button>
+
+    </div>
+
+</div>

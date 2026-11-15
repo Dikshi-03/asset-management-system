@@ -1,0 +1,33 @@
+.login-box {
+
+    width:350px;
+    margin:100px auto;
+    padding:30px;
+
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+
+    border:1px solid #ddd;
+    border-radius:10px;
+
+}
+
+
+input {
+
+    padding:12px;
+    font-size:16px;
+
+}
+
+
+button {
+
+    padding:12px;
+    background:#1976d2;
+    color:white;
+    border:none;
+    cursor:pointer;
+
+}

@@ -1,0 +1,920 @@
+<!-- ========================================= -->
+<!-- PAGE HEADER -->
+<!-- ========================================= -->
+
+<div class="page">
+
+    <div class="page-title">
+
+        <div class="title-section">
+
+            <h1>
+                Available Assets
+            </h1>
+
+            <p>
+                Manage all hardware assets in the organization.
+            </p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    placeholder="Search assets..."
+                    [(ngModel)]="searchText"
+                    (input)="searchAssets()"
+                />
+
+            </div>
+
+            <!-- BULK UPLOAD -->
+
+            <button
+                type="button"
+                class="bulk-btn"
+                (click)="openBulkUpload()"
+            >
+
+                Bulk Upload
+
+            </button>
+
+            <!-- ADD ASSET -->
+
+            <button
+                type="button"
+                class="primary-btn"
+                (click)="showForm = !showForm"
+            >
+
+                {{
+                    showForm
+                        ? 'Close'
+                        : '+ Add Asset'
+                }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- BULK UPLOAD -->
+    <!-- ========================================= -->
+
+    <div
+        class="bulk-card"
+        *ngIf="showBulkUpload"
+    >
+
+        <!-- ========================================= -->
+        <!-- BULK HEADER -->
+        <!-- ========================================= -->
+
+        <div class="bulk-header">
+
+            <div>
+
+                <h2>
+                    Bulk Asset Upload
+                </h2>
+
+                <p>
+                    Upload multiple hardware assets using
+                    CSV, XLS, or XLSX format.
+                </p>
+
+                <small>
+                    Required fields:
+                    Asset Name,
+                    Asset Code,
+                    Asset Type,
+                    Category,
+                    Brand,
+                    Model,
+                    Version,
+                    Serial Number,
+                    and Location.
+                </small>
+
+            </div>
+
+            <button
+                type="button"
+                class="bulk-close-btn"
+                (click)="closeBulkUpload()"
+                [disabled]="bulkLoading || bulkSaving"
+            >
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- FILE AREA -->
+        <!-- ========================================= -->
+
+        <div class="bulk-file-area">
+
+            <label class="file-label">
+
+                Select CSV / Excel File
+
+            </label>
+
+            <input
+                class="file-input"
+                type="file"
+                accept=".csv,.xls,.xlsx"
+                (change)="onFileSelected($event)"
+                [disabled]="bulkLoading || bulkSaving"
+            />
+
+            <!-- SELECTED FILE -->
+
+            <div
+                class="selected-file"
+                *ngIf="selectedFile"
+            >
+
+                Selected file:
+
+                <strong>
+                    {{ selectedFile.name }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- BULK ACTIONS -->
+        <!-- ========================================= -->
+
+        <div class="bulk-actions">
+
+            <!-- VALIDATE -->
+
+            <button
+                type="button"
+                class="validate-btn"
+                (click)="validateBulkFile()"
+                [disabled]="
+                    !selectedFile ||
+                    bulkLoading ||
+                    bulkSaving
+                "
+            >
+
+                {{
+                    bulkLoading
+                        ? 'Validating & Saving...'
+                        : 'Validate & Save'
+                }}
+
+            </button>
+
+
+            <!-- RESET -->
+
+            <button
+                type="button"
+                class="reset-btn"
+                (click)="resetBulkUpload()"
+                [disabled]="
+                    bulkLoading ||
+                    bulkSaving
+                "
+            >
+
+                Reset
+
+            </button>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- PROCESSING MESSAGE -->
+        <!-- ========================================= -->
+
+        <div
+            class="validation-success"
+            *ngIf="bulkLoading"
+        >
+
+            <div class="success-icon">
+
+                ...
+
+            </div>
+
+            <div>
+
+                <strong>
+                    Processing bulk upload
+                </strong>
+
+                <p>
+                    The file is being validated.
+                    If all rows are valid, the assets
+                    will be saved automatically.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- VALIDATION RESULT -->
+        <!-- ========================================= -->
+
+        <div
+            class="bulk-result"
+            *ngIf="bulkResult"
+        >
+
+            <!-- ===================================== -->
+            <!-- SUMMARY -->
+            <!-- ===================================== -->
+
+            <div class="result-summary">
+
+                <!-- TOTAL -->
+
+                <div class="result-box">
+
+                    <span>
+                        Total Rows
+                    </span>
+
+                    <strong>
+                        {{ bulkResult.totalRows }}
+                    </strong>
+
+                </div>
+
+
+                <!-- VALID -->
+
+                <div class="result-box valid">
+
+                    <span>
+                        Valid Rows
+                    </span>
+
+                    <strong>
+                        {{ bulkResult.validRows }}
+                    </strong>
+
+                </div>
+
+
+                <!-- INVALID -->
+
+                <div
+                    class="result-box invalid"
+                    *ngIf="bulkResult.invalidRows > 0"
+                >
+
+                    <span>
+                        Invalid Rows
+                    </span>
+
+                    <strong>
+                        {{ bulkResult.invalidRows }}
+                    </strong>
+
+                </div>
+
+
+                <!-- SAVED -->
+
+                <div
+                    class="result-box success"
+                    *ngIf="
+                        bulkResult.errors?.length === 0 &&
+                        bulkResult.invalidRows === 0 &&
+                        bulkResult.validRows === bulkResult.totalRows &&
+                        bulkResult.totalRows > 0 &&
+                        !bulkSaving
+                    "
+                >
+
+                    <span>
+                        Status
+                    </span>
+
+                    <strong>
+                        SAVED
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================= -->
+            <!-- AUTOMATIC SAVE MESSAGE -->
+            <!-- ========================================= -->
+
+            <div
+                class="validation-success"
+                *ngIf="
+                    bulkResult.errors?.length === 0 &&
+                    bulkResult.invalidRows === 0 &&
+                    bulkResult.validRows === bulkResult.totalRows &&
+                    bulkResult.totalRows > 0 &&
+                    !bulkSaving
+                "
+            >
+
+                <div class="success-icon">
+
+                    ✓
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        Bulk upload successful
+                    </strong>
+
+                    <p>
+
+                        All
+                        {{ bulkResult.totalRows }}
+                        rows were validated successfully
+                        and saved automatically to the database.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================= -->
+            <!-- SAVING MESSAGE -->
+            <!-- ========================================= -->
+
+            <div
+                class="validation-success"
+                *ngIf="
+                    bulkSaving &&
+                    bulkResult.errors?.length === 0 &&
+                    bulkResult.invalidRows === 0
+                "
+            >
+
+                <div class="success-icon">
+
+                    ...
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        Saving assets...
+                    </strong>
+
+                    <p>
+
+                        Validation was successful.
+                        The {{ bulkResult.validRows }}
+                        valid assets are now being saved
+                        to the database.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================= -->
+            <!-- VALIDATION ERRORS -->
+            <!-- ========================================= -->
+
+            <div
+                class="error-section"
+                *ngIf="
+                    bulkResult.errors?.length
+                "
+            >
+
+                <div class="error-title">
+
+                    Validation Errors
+
+                </div>
+
+
+                <div class="error-summary">
+
+                    {{ bulkResult.invalidRows }}
+
+                    of
+
+                    {{ bulkResult.totalRows }}
+
+                    rows contain errors.
+
+                    <strong>
+
+                        No assets were saved.
+
+                    </strong>
+
+                </div>
+
+
+                <div class="error-table-wrapper">
+
+                    <table class="error-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Row
+                                </th>
+
+                                <th>
+                                    Field
+                                </th>
+
+                                <th>
+                                    Error
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            <tr
+                                *ngFor="
+                                    let error
+                                    of bulkResult.errors
+                                "
+                            >
+
+                                <td>
+
+                                    {{ error.rowNumber }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ error.field }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ error.message }}
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================= -->
+            <!-- PARTIAL / INVALID RESULT -->
+            <!-- ========================================= -->
+
+            <div
+                class="error-section"
+                *ngIf="
+                    bulkResult.totalRows > 0 &&
+                    (
+                        bulkResult.invalidRows > 0 ||
+                        bulkResult.validRows !== bulkResult.totalRows
+                    ) &&
+                    !bulkResult.errors?.length
+                "
+            >
+
+                <div class="error-title">
+
+                    Validation Failed
+
+                </div>
+
+                <div class="error-summary">
+
+                    Only
+                    {{ bulkResult.validRows }}
+                    of
+                    {{ bulkResult.totalRows }}
+                    rows are valid.
+
+                    <strong>
+                        No assets were saved.
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- ADD / EDIT SINGLE ASSET -->
+    <!-- ========================================= -->
+
+    <div
+        class="form-card"
+        *ngIf="showForm"
+    >
+
+        <div class="section-header">
+
+            <h2>
+
+                {{
+                    isEdit
+                        ? 'Edit Asset'
+                        : 'Add New Asset'
+                }}
+
+            </h2>
+
+        </div>
+
+
+        <div class="form-grid">
+
+            <!-- ASSET CODE -->
+
+            <div class="form-group">
+
+                <label>
+                    Asset Code
+                </label>
+
+                <input
+                    [(ngModel)]="asset.assetCode"
+                />
+
+            </div>
+
+
+            <!-- ASSET NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Asset Name
+                </label>
+
+                <input
+                    [(ngModel)]="asset.assetName"
+                />
+
+            </div>
+
+
+            <!-- ASSET TYPE -->
+
+            <div class="form-group">
+
+                <label>
+                    Asset Type
+                </label>
+
+                <input
+                    [(ngModel)]="asset.assetType"
+                />
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="form-group">
+
+                <label>
+                    Category
+                </label>
+
+                <input
+                    [(ngModel)]="asset.category"
+                />
+
+            </div>
+
+
+            <!-- BRAND -->
+
+            <div class="form-group">
+
+                <label>
+                    Brand
+                </label>
+
+                <input
+                    [(ngModel)]="asset.brand"
+                />
+
+            </div>
+
+
+            <!-- MODEL -->
+
+            <div class="form-group">
+
+                <label>
+                    Model
+                </label>
+
+                <input
+                    [(ngModel)]="asset.model"
+                />
+
+            </div>
+
+
+            <!-- SERIAL NUMBER -->
+
+            <div class="form-group">
+
+                <label>
+                    Serial Number
+                </label>
+
+                <input
+                    [(ngModel)]="asset.serialNumber"
+                />
+
+            </div>
+
+
+            <!-- LOCATION -->
+
+            <div class="form-group">
+
+                <label>
+                    Location
+                </label>
+
+                <input
+                    [(ngModel)]="asset.location"
+                />
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="form-group">
+
+                <label>
+                    Status
+                </label>
+
+                <select
+                    [(ngModel)]="asset.status"
+                >
+
+                    <option value="AVAILABLE">
+                        AVAILABLE
+                    </option>
+
+                    <option value="ALLOCATED">
+                        ALLOCATED
+                    </option>
+
+                    <option value="UNDER REPAIR">
+                        UNDER REPAIR
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- SINGLE ASSET ACTIONS -->
+
+        <div class="form-actions">
+
+            <button
+                type="button"
+                class="cancel-button"
+                (click)="cancel()"
+            >
+
+                Cancel
+
+            </button>
+
+
+            <button
+                type="button"
+                class="save-button"
+                (click)="saveAsset()"
+            >
+
+                {{
+                    isEdit
+                        ? 'Update Asset'
+                        : 'Save Asset'
+                }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- ASSETS TABLE -->
+    <!-- ========================================= -->
+
+    <div class="table-card">
+
+        <!-- EMPTY -->
+
+        <div
+            class="empty-state"
+            *ngIf="assets.length === 0"
+        >
+
+            No assets found.
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        <table
+            *ngIf="assets.length > 0"
+        >
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        ID
+                    </th>
+
+                    <th>
+                        Name
+                    </th>
+
+                    <th>
+                        Type
+                    </th>
+
+                    <th>
+                        Brand
+                    </th>
+
+                    <th>
+                        Location
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                <tr
+                    *ngFor="let a of assets"
+                >
+
+                    <td>
+                        {{ a.assetCode }}
+                    </td>
+
+                    <td>
+                        {{ a.assetName }}
+                    </td>
+
+                    <td>
+                        {{ a.assetType }}
+                    </td>
+
+                    <td>
+                        {{ a.brand }}
+                    </td>
+
+                    <td>
+                        {{ a.location }}
+                    </td>
+
+                    <td>
+
+                        <!-- AVAILABLE -->
+
+                        <span
+                            class="status available"
+                            *ngIf="
+                                a.status === 'AVAILABLE'
+                            "
+                        >
+
+                            {{ a.status }}
+
+                        </span>
+
+
+                        <!-- OTHER STATUS -->
+
+                        <span
+                            class="status allocated"
+                            *ngIf="
+                                a.status !== 'AVAILABLE'
+                            "
+                        >
+
+                            {{ a.status }}
+
+                        </span>
+
+                    </td>
+
+
+                    <td class="actions-cell">
+
+                        <!-- EDIT -->
+
+                        <button
+                            type="button"
+                            class="edit-btn"
+                            (click)="edit(a)"
+                        >
+
+                            Edit
+
+                        </button>
+
+
+                        <!-- DELETE -->
+
+                        <button
+                            type="button"
+                            class="delete-btn"
+                            (click)="delete(a.assetId)"
+                        >
+
+                            Delete
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,180 @@
+<div class="page">
+
+    <div class="page-title">
+
+        <div>
+
+            <h1>Request History</h1>
+
+            <p>Track and manage all submitted hardware requests.</p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    placeholder="Search requests..."
+                    [(ngModel)]="searchText"
+                    (input)="searchRequests()">
+
+            </div>
+
+        
+            <button
+                type="button"
+                class="primary-btn"
+                (click)="loadHistory()">
+
+                Refresh
+
+            </button>
+
+            <div class="count-card">
+
+                {{requests.length}}
+
+                <span>Total Requests</span>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h2>History Records</h2>
+
+        </div>
+
+        <div
+            class="empty-state"
+            *ngIf="requests.length==0">
+
+            No request history available.
+
+        </div>
+
+        <div
+            class="table-wrapper"
+            *ngIf="requests.length>0">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Request No</th>
+                    <th>Type</th>
+                    <th>Asset</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Submitted By</th>
+                    <th>Assigned To</th>
+                    <th>Asset Status</th>
+                    <th>Request Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr *ngFor="let request of requests">
+
+                    <td>#{{request.requestId}}</td>
+
+                    <td>{{request.requestNo}}</td>
+
+                    <td>{{request.requestType}}</td>
+
+                    <td>
+                        <strong>{{request.assetName}}</strong>
+                    </td>
+
+                    <td>{{request.brand}}</td>
+
+                    <td>{{request.category}}</td>
+
+                    <td>{{request.submittedBy}}</td>
+
+                    <td>{{request.assignedTo || '-'}}</td>
+
+                    <td>
+
+                        <span class="asset-badge">
+
+                            {{request.assetStatus}}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="status"
+                            [ngClass]="{
+
+                                'pending':request.requestStatus=='PENDING',
+                                'approved':request.requestStatus=='APPROVED',
+                                'rejected':request.requestStatus=='REJECTED',
+                                'reassigned':request.requestStatus=='REASSIGNED',
+                                'cancelled':request.requestStatus=='CANCELLED'
+
+                            }">
+
+                            {{request.requestStatus}}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {{request.createdAt | date:'dd MMM yyyy'}}
+
+                    </td>
+
+                    <td>
+
+                        <button
+                            *ngIf="role === 'ADMIN'"
+                            class="view-btn"
+                            (click)="viewRequest(request.requestId)">
+
+                            View
+
+                        </button>
+
+                        <span
+                            *ngIf="role === 'USER'"
+                            class="not-allowed">
+
+                            --
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

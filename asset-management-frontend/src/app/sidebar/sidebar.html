@@ -1,0 +1,94 @@
+<div class="sidebar">
+
+    <!-- Logo -->
+
+    <div class="logo">
+
+        <h2>AMS</h2>
+
+        <span>Asset Management System</span>
+
+    </div>
+
+    <nav>
+
+        <!-- Dashboard -->
+
+        <div class="menu-title">
+
+            HOME
+
+        </div>
+
+        <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }">
+
+            Dashboard
+
+        </a>
+
+        <!-- REQUESTS -->
+
+        <div class="menu-title">
+
+            REQUESTS
+
+        </div>
+
+        <a
+            routerLink="/request-form"
+            routerLinkActive="active">
+
+            Request Form
+
+        </a>
+
+        <a
+            routerLink="/history"
+            routerLinkActive="active">
+
+            Request History
+
+        </a>
+
+        <!-- ADMIN MENU -->
+
+        <ng-container *ngIf="role === 'ADMIN'">
+
+            <div class="menu-title">
+
+                ADMINISTRATION
+
+            </div>
+
+            <a
+                routerLink="/assets"
+                routerLinkActive="active">
+
+                Available Assets
+
+            </a>
+
+            <a
+                routerLink="/users"
+                routerLinkActive="active">
+
+                Users
+
+            </a>
+
+        </ng-container>
+
+    </nav>
+
+    <button
+        class="logout-btn"
+        (click)="logout()">
+
+        Logout
+
+    </button>
+
+</div>

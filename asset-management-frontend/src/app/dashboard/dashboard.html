@@ -1,0 +1,287 @@
+<div class="dashboard-container">
+
+    <!-- Welcome Banner -->
+
+    <div class="welcome-banner">
+
+        <div class="banner-grid"></div>
+
+        <div class="banner-content">
+
+            <span class="banner-eyebrow">
+                Asset Management System
+            </span>
+
+            <h1>
+                Welcome back, {{ firstName }} 👋
+            </h1>
+
+            <p>
+                Here's what's happening across your organization today.
+            </p>
+
+        </div>
+
+        <div class="banner-status">
+
+            <span class="status-dot"></span>
+
+            <span>System Online</span>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="stats-grid">
+
+        <!-- Total Assets -->
+
+        <div class="stat-card" style="--accent:#0EA5E9">
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.totalAssets }}</h2>
+
+                <span>Total Assets</span>
+
+            </div>
+
+        </div>
+
+        <!-- Available -->
+
+        <div class="stat-card" style="--accent:#10B981">
+
+            <div class="stat-icon">
+                ✅
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.availableAssets }}</h2>
+
+                <span>Available Assets</span>
+
+            </div>
+
+        </div>
+
+        <!-- Allocated -->
+
+        <div class="stat-card" style="--accent:#6366F1">
+
+            <div class="stat-icon">
+                💻
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.assignedAssets }}</h2>
+
+                <span>Allocated Assets</span>
+
+            </div>
+
+        </div>
+
+        <!-- Users -->
+
+        <div class="stat-card" style="--accent:#8B5CF6">
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.totalUsers }}</h2>
+
+                <span>Total Users</span>
+
+            </div>
+
+        </div>
+
+        <!-- Requests -->
+
+        <div class="stat-card" style="--accent:#EC4899">
+
+            <div class="stat-icon">
+                📝
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.totalRequests }}</h2>
+
+                <span>Total Requests</span>
+
+            </div>
+
+        </div>
+
+        <!-- Pending -->
+
+        <div class="stat-card" style="--accent:#F59E0B">
+
+            <div class="stat-icon">
+                ⏳
+            </div>
+
+            <div class="stat-body">
+
+                <h2>{{ dashboard.pendingRequests }}</h2>
+
+                <span>Pending Requests</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+
+    <div class="charts-grid">
+
+        <div class="chart-card">
+
+            <div class="card-header">
+
+                <h3>Asset Distribution</h3>
+
+                <span class="card-caption">
+                    Available vs Allocated
+                </span>
+
+            </div>
+
+            <div class="chart-wrapper">
+
+                <canvas id="assetChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="chart-card">
+
+            <div class="card-header">
+
+                <h3>Request Status</h3>
+
+                <span class="card-caption">
+                    Pending vs Completed
+                </span>
+
+            </div>
+
+            <div class="chart-wrapper">
+
+                <canvas id="requestChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- System Overview -->
+
+    <div class="activity-card">
+
+        <div class="card-header">
+
+            <h3>System Overview</h3>
+
+            <span class="card-caption">
+                Live Snapshot
+            </span>
+
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Metric</th>
+
+                    <th>Value</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td>Total Assets</td>
+
+                    <td>{{ dashboard.totalAssets }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Available Assets</td>
+
+                    <td>{{ dashboard.availableAssets }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Allocated Assets</td>
+
+                    <td>{{ dashboard.assignedAssets }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Total Users</td>
+
+                    <td>{{ dashboard.totalUsers }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Total Requests</td>
+
+                    <td>{{ dashboard.totalRequests }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Pending Requests</td>
+
+                    <td>
+
+                        <span class="pending-badge">
+
+                            {{ dashboard.pendingRequests }}
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
