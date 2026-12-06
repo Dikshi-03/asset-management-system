@@ -1,9 +1,19 @@
-Asset Management System
-A web-based asset management application for managing organizational assets, handling hardware requests, tracking asset activity, and viewing dashboard information.
-Overview
-AMS provides a centralized interface for asset and hardware-request workflows. The application is organized into an Angular frontend and a Spring Boot REST API backend, with PostgreSQL used for persistence.
-Technology Stack
-Frontend
+# Asset Management System (AMS)
+
+A full-stack web application designed to streamline organizational asset management, hardware request workflows, asset tracking, and administrative operations through a centralized platform.
+
+## Overview
+
+The Asset Management System (AMS) provides a centralized solution for managing organizational assets and hardware requests. It enables administrators and users to interact with asset records, manage hardware requests, monitor asset activity, and access dashboard information through an intuitive web interface.
+
+The application follows a client-server architecture, consisting of an Angular frontend and a Spring Boot REST API backend, with PostgreSQL serving as the primary relational database.
+
+The system incorporates JWT-based authentication, protected application routes, and role-based application workflows to support secure access and efficient asset management.
+
+## Technology Stack
+
+### Frontend
+
 - Angular 22
 - TypeScript
 - Angular Router
@@ -11,29 +21,97 @@ Frontend
 - RxJS
 - Chart.js
 - SweetAlert2
-- HTML and CSS
-Backend
+- HTML5 and CSS3
+
+### Backend
+
 - Java 21
 - Spring Boot 4.1.0
 - Spring Web
 - Spring Data JPA
 - Spring Security
-- JWT (JJWT 0.12.7)
-- PostgreSQL
-- Apache POI (Excel processing)
+- JWT Authentication (JJWT 0.12.7)
+- Apache POI (Excel Processing)
 - Apache Commons CSV
-Features
-- Authentication: Login through the backend authentication endpoint, with Spring Security and JWT support.
-- Dashboard: View asset-management summary information.
-- Asset management: Create, view, update, and delete assets.
-- Hardware requests: Submit and view hardware requests, and access request details.
-- Request actions: Approve or cancel hardware requests.
-- Bulk operations: Upload asset/request data and download the hardware-request bulk template.
-- Users: View, create, update, and delete user records.
-- History: Review asset history and request-related history.
-- Protected navigation: Authenticated application routes are guarded on the frontend.
-Project Structure
+
+### Database
+
+- PostgreSQL
+
+## Key Features
+
+### Authentication and Security
+- User authentication through backend login APIs.
+- JWT-based authentication using Spring Security.
+- Protected frontend routes through authentication guards.
+
+### Dashboard
+- Centralized dashboard for accessing asset management summary information.
+- Visual representation of dashboard information using Chart.js.
+
+### Asset Management
+- Create, view, update, and delete organizational asset records.
+- Maintain centralized asset information.
+
+### Hardware Request Management
+- Submit hardware requests.
+- View request details and request records.
+- Approve or cancel hardware requests.
+- Access request-related information and history.
+
+### Bulk Data Operations
+- Upload asset and request data through bulk operations.
+- Download hardware request bulk-upload templates.
+- Support Excel and CSV processing.
+
+### User Management
+- View user records.
+- Create and update users.
+- Delete user records.
+
+### History and Tracking
+- Review asset activity history.
+- Access request-related history and details.
+
+## Application Architecture
+
+The application follows a frontend-backend architecture:
+
+```text
+              USER
+                |
+                v
+       ANGULAR FRONTEND
+          (Port 4200)
+                |
+                | HTTP / REST API
+                v
+       SPRING BOOT BACKEND
+          (Port 8080)
+                |
+        +-------+-------+
+        |       |       |
+        v       v       v
+   CONTROLLERS SERVICES SECURITY
+                |
+                v
+          REPOSITORIES
+                |
+                v
+           POSTGRESQL
+```
+
+**Frontend:** Handles the user interface, navigation, forms, and API communication.
+
+**Backend:** Processes business operations, exposes REST endpoints, manages authentication, and handles application logic.
+
+**Database:** PostgreSQL stores application data and supports persistent asset and request management.
+
+## Project Structure
+
+```text
 Asset-Management-System/
+│
 ├── asset-management-frontend/
 │   ├── src/
 │   │   └── app/
@@ -64,85 +142,206 @@ Asset-Management-System/
         │       ├── repository/
         │       ├── security/
         │       └── service/
+        │
         ├── src/main/resources/
         │   └── application.properties
+        │
         └── pom.xml
-Prerequisites
-Install the following before running the project:
+```
+
+## Prerequisites
+
+Ensure the following tools are installed:
+
 - Node.js and npm
 - Angular CLI compatible with Angular 22
-- Java Development Kit (JDK) 21
+- Java Development Kit (JDK 21)
 - PostgreSQL
-- Maven (or use the included Maven wrapper)
-Setup and Run
-1. Clone the repository
+- Maven (or use the included Maven Wrapper)
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd <YOUR_REPOSITORY_FOLDER>
-2. Configure the PostgreSQL database
-Create a PostgreSQL database named:
+```
+
+### 2. Configure the Database
+
+Create a PostgreSQL database:
+
+```sql
 CREATE DATABASE asset_management;
-Configure the backend database connection in asset-management-backend/asset-management-backend/src/main/resources/application.properties, or provide equivalent environment-specific configuration.
+```
 
-Important: The current backend configuration uses spring.jpa.hibernate.ddl-auto=validate. Hibernate validates the database schema; it does not automatically create or update the tables. Ensure the required schema is available before starting the backend.
-3. Run the backend
-Open a terminal in the backend project directory:
+Configure the database connection in:
+
+```text
+asset-management-backend/asset-management-backend/src/main/resources/application.properties
+```
+
+Update the database URL, username, and password according to your local PostgreSQL configuration.
+
+**Important:** The backend currently uses:
+
+```properties
+spring.jpa.hibernate.ddl-auto=validate
+```
+
+This setting validates the existing database schema rather than automatically creating or updating tables. Ensure that the required database schema is available before starting the backend.
+
+### 3. Start the Backend
+
+Navigate to the backend project directory:
+
+```bash
 cd asset-management-backend/asset-management-backend
-On Windows:
+```
+
+**Windows:**
+
+```bash
 .\mvnw.cmd spring-boot:run
-On macOS/Linux:
+```
+
+**macOS / Linux:**
+
+```bash
 ./mvnw spring-boot:run
-The backend uses Spring Boot's configured server port. If no custom port is configured, Spring Boot defaults to 8080.
-4. Run the frontend
-Open another terminal:
+```
+
+The backend runs on the configured Spring Boot server port. If no custom port is specified, the default port is `8080`.
+
+### 4. Start the Frontend
+
+Open a separate terminal and navigate to the frontend directory:
+
+```bash
 cd asset-management-frontend
+```
+
+Install the dependencies:
+
+```bash
 npm install
+```
+
+Start the Angular development server:
+
+```bash
 npm start
-Open the application at:
-http://localhost:4200
-The frontend currently calls the backend at http://localhost:8080.
-Main API Routes
-The backend exposes the following controller route groups:
-Area	Base route	Available operations
-Authentication	/api/auth	POST /login
-Assets	/api/assets	Create, list, get by ID, update, delete
-Asset history	/api/asset-history	Get asset history
-Dashboard	/api/dashboard	GET /summary
-Hardware requests	/api/hardware-requests	Create, list, get, delete, filter, approve, cancel
-Bulk requests	/api/requests/bulk	Upload and save bulk request data
-Hardware request bulk	/api/hardware-requests	Bulk upload and download template
-Users	/api/users	Create, list, get by ID, update, delete
+```
 
+Access the application at:
 
-For exact request and response formats, refer to the corresponding controller and DTO classes in the backend source.
-Frontend Routes
-Route	Page
-/login	Login
-/	Dashboard
-/request-form	Hardware request form
-/assets	Asset management
-/users	User management
-/history	History
-/history/:id	Request history/details
+**http://localhost:4200**
 
+The frontend currently communicates with the backend at:
 
-The application redirects unknown routes to the login page. The main application routes are protected by the frontend authentication guard.
-Build and Test
-Frontend
+**http://localhost:8080**
+
+## API Endpoints
+
+The backend exposes REST API endpoints through the following controller route groups:
+
+| Module | Base Route | Supported Operations |
+|---|---|---|
+| Authentication | `/api/auth` | User login |
+| Assets | `/api/assets` | Create, retrieve, update, and delete assets |
+| Asset History | `/api/asset-history` | Retrieve asset history |
+| Dashboard | `/api/dashboard` | Retrieve dashboard summary |
+| Hardware Requests | `/api/hardware-requests` | Create, retrieve, filter, approve, cancel, and delete requests |
+| Bulk Requests | `/api/requests/bulk` | Upload and save bulk request data |
+| Hardware Request Bulk | `/api/hardware-requests` | Bulk upload and template download |
+| Users | `/api/users` | Create, retrieve, update, and delete users |
+
+For detailed request and response specifications, refer to the corresponding controller and DTO classes in the backend source code.
+
+## Frontend Routes
+
+| Route | Description |
+|---|---|
+| `/login` | User login |
+| `/` | Dashboard |
+| `/request-form` | Hardware request submission |
+| `/assets` | Asset management |
+| `/users` | User management |
+| `/history` | Activity history |
+| `/history/:id` | Request history and details |
+
+The application uses frontend authentication guards to protect the main application routes. Unknown routes redirect users to the login page.
+
+## Build and Testing
+
+### Frontend
+
+Navigate to the frontend directory:
+
+```bash
 cd asset-management-frontend
+```
+
+Build the application:
+
+```bash
 npm run build
+```
+
+Run frontend tests:
+
+```bash
 npm test
-Backend
+```
+
+### Backend
+
+Navigate to the backend directory:
+
+```bash
 cd asset-management-backend/asset-management-backend
+```
+
+Run backend tests:
+
+**Windows:**
+
+```bash
 .\mvnw.cmd test
-On macOS/Linux, use ./mvnw test.
-Configuration Notes
-- Frontend API calls currently target http://localhost:8080.
-- Backend database settings are configured in application.properties.
-- The backend uses JWT-based authentication support.
-- Ensure the frontend and backend are both running and that the backend CORS configuration allows the frontend origin.
-Security
-- Never push database passwords, JWT signing secrets, access tokens, or personal credentials to a public repository.
-- Replace development secrets with environment variables or a secure configuration mechanism before deployment.
-- Review the backend's development logging and error-detail settings before production use.
-Future Improvements
-Potential areas for further development include deployment configuration, expanded automated test coverage, and production-grade secret management.
+```
+
+**macOS / Linux:**
+
+```bash
+./mvnw test
+```
+
+## Configuration and Deployment Notes
+
+- The frontend currently targets the backend API at `http://localhost:8080`.
+- Database connection settings are maintained in the backend `application.properties` file.
+- JWT authentication is implemented using Spring Security.
+- Ensure the backend CORS configuration permits requests from the frontend origin.
+- The PostgreSQL schema must be initialized before backend execution because Hibernate is configured to validate the schema.
+
+## Security Considerations
+
+- Never commit database credentials, JWT signing secrets, access tokens, or personal credentials.
+- Use environment variables or secure configuration management for sensitive application properties.
+- Review development logging and error-detail configurations before production deployment.
+- Ensure authentication and authorization rules are appropriately configured for deployment.
+
+## Future Enhancements
+
+Potential areas for further development include:
+
+- Production deployment configuration.
+- Expanded automated testing and test coverage.
+- Improved reporting and analytics.
+- Production-grade secret and configuration management.
+- Additional asset tracking and management capabilities.
+
+## Author
+
+**Dikshitha Ramesh**
